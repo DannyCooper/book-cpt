@@ -22,7 +22,7 @@
 	position: relative;
 	display: inline-block;
 	max-width: 100%;
-	font-size: 0.875rem;
+	font-size: var(--wp--preset--font-size--small, 0.875em);
 	line-height: 1.25rem;
 }
 
@@ -40,23 +40,19 @@
 	}
 }
 
+// Browsers give buttons a border by default.
+:where(.book-cpt-purchase-links__toggle) {
+	border: 0 solid;
+}
+
+// Colors, type, padding and radius come from the theme's button styles
+// (wp-element-button) and the block's style controls.
 .book-cpt-purchase-links__toggle {
 	appearance: none;
 	display: inline-flex;
 	align-items: center;
 	gap: 0.5rem;
-	border: 1px solid var(--bpl-primary);
-	border-radius: var(--bpl-radius);
 	cursor: pointer;
-	font: inherit;
-	font-size: 0.875rem;
-	font-weight: 500;
-	line-height: 1.25rem;
-	padding: 0.5rem 0.875rem;
-	background: var(--bpl-primary);
-	color: var(--bpl-background);
-	box-shadow: none;
-	transition: background-color 0.15s ease, border-color 0.15s ease;
 
 	&::after {
 		content: "";
@@ -73,15 +69,8 @@
 	transform: rotate(180deg);
 }
 
-.book-cpt-purchase-links__toggle:hover {
-	background: var(--bpl-primary-hover);
-	border-color: var(--bpl-primary-hover);
-}
-
 .book-cpt-purchase-links__toggle:focus-visible {
-	background: var(--bpl-primary-hover);
-	border-color: var(--bpl-primary-hover);
-	outline: 1px solid var(--bpl-border);
+	outline: 2px solid currentColor;
 	outline-offset: 2px;
 }
 

@@ -163,9 +163,10 @@ class PurchaseLinks {
 	 *
 	 * @param int    $post_id     Book post ID.
 	 * @param string $button_label Primary CTA label.
+	 * @param string $button_style Inline CSS for the primary button.
 	 * @return string
 	 */
-	public static function render( $post_id, $button_label = '' ) {
+	public static function render( $post_id, $button_label = '', $button_style = '' ) {
 		$links = self::remove_pending_checkout_links( self::get_links( $post_id ) );
 
 		if ( empty( $links ) ) {
@@ -204,7 +205,10 @@ class PurchaseLinks {
 		<div <?php echo self::render_attributes( $wrapper_attrs ); ?>>
 			<button
 				type="button"
-				class="book-cpt-purchase-links__toggle"
+				class="book-cpt-purchase-links__toggle wp-element-button"
+				<?php if ( $button_style ) : ?>
+					style="<?php echo esc_attr( $button_style ); ?>"
+				<?php endif; ?>
 				aria-expanded="false"
 				aria-haspopup="true"
 			>
