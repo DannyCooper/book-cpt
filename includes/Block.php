@@ -13,6 +13,7 @@ class Block {
 	public function __construct() {
 		add_action( 'init', [ $this, 'register_blocks' ] );
 		add_filter( 'block_categories_all', [ $this, 'register_block_category' ] );
+		add_filter( 'wp_theme_json_data_blocks', [ $this, 'inherit_button_styles' ] );
 	}
 
 	/**
@@ -30,6 +31,54 @@ class Block {
 				],
 			],
 			$categories
+		);
+	}
+
+	/**
+	 * Gives the purchase links block the theme's button styles as its defaults.
+	 *
+	 * The editor only looks up button element styles for core/button, so without
+	 * this its style controls show the page's text color and font instead. Refs
+	 * keep following the theme and any changes made in the Styles screen.
+	 *
+	 * @param \WP_Theme_JSON_Data $theme_json Theme JSON data.
+	 * @return \WP_Theme_JSON_Data
+	 */
+	public function inherit_button_styles( $theme_json ) {
+		$ref = function ( $path ) {
+			return [ 'ref' => 'styles.elements.button.' . $path ];
+		};
+
+		return $theme_json->update_with(
+			[
+				'version' => 3,
+				'styles'  => [
+					'blocks' => [
+						'book-cpt/purchase-links' => [
+							'color'      => [
+								'text'       => $ref( 'color.text' ),
+								'background' => $ref( 'color.background' ),
+							],
+							'typography' => [
+								'fontSize'   => 'var(--wp--preset--font-size--small)',
+								'fontWeight' => $ref( 'typography.fontWeight' ),
+								'lineHeight' => $ref( 'typography.lineHeight' ),
+							],
+							'border'     => [
+								'radius' => $ref( 'border.radius' ),
+							],
+							'spacing'    => [
+								'padding' => [
+									'top'    => $ref( 'spacing.padding.top' ),
+									'right'  => $ref( 'spacing.padding.right' ),
+									'bottom' => $ref( 'spacing.padding.bottom' ),
+									'left'   => $ref( 'spacing.padding.left' ),
+								],
+							],
+						],
+					],
+				],
+			]
 		);
 	}
 

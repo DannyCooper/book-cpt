@@ -18,7 +18,52 @@
 	"usesContext": [ "postId", "postType" ],
 	"supports": {
 		"html": false,
-		"align": [ "wide", "full" ]
+		"align": [ "wide", "full" ],
+		"color": {
+			"__experimentalSkipSerialization": true,
+			"gradients": true,
+			"__experimentalDefaultControls": { "background": true, "text": true }
+		},
+		"typography": {
+			"__experimentalSkipSerialization": true,
+			"fontSize": true,
+			"lineHeight": true,
+			"__experimentalFontFamily": true,
+			"__experimentalFontWeight": true,
+			"__experimentalFontStyle": true,
+			"__experimentalTextTransform": true,
+			"__experimentalTextDecoration": true,
+			"__experimentalLetterSpacing": true,
+			"__experimentalDefaultControls": { "fontSize": true }
+		},
+		"spacing": {
+			"__experimentalSkipSerialization": [ "padding" ],
+			"margin": true,
+			"padding": [ "horizontal", "vertical" ],
+			"__experimentalDefaultControls": { "padding": true }
+		},
+		"__experimentalBorder": {
+			"color": true,
+			"radius": true,
+			"style": true,
+			"width": true,
+			"__experimentalSkipSerialization": true,
+			"__experimentalDefaultControls": { "color": true, "radius": true }
+		},
+		"shadow": {
+			"__experimentalSkipSerialization": true
+		}
+	},
+	"selectors": {
+		"root": ".wp-block-book-cpt-purchase-links",
+		"color": ".wp-block-book-cpt-purchase-links .book-cpt-purchase-links__toggle",
+		"typography": ".wp-block-book-cpt-purchase-links .book-cpt-purchase-links__toggle",
+		"border": ".wp-block-book-cpt-purchase-links .book-cpt-purchase-links__toggle",
+		"shadow": ".wp-block-book-cpt-purchase-links .book-cpt-purchase-links__toggle",
+		"spacing": {
+			"root": ".wp-block-book-cpt-purchase-links",
+			"padding": ".wp-block-book-cpt-purchase-links .book-cpt-purchase-links__toggle"
+		}
 	},
 	"editorScript": "file:./index.js",
 	"style": "file:./style-index.css",

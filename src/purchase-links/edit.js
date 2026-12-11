@@ -1,5 +1,13 @@
 import { __ } from '@wordpress/i18n';
-import { InspectorControls, useBlockProps } from '@wordpress/block-editor';
+import {
+	InspectorControls,
+	useBlockProps,
+	getTypographyClassesAndStyles,
+	__experimentalUseBorderProps as useBorderProps,
+	__experimentalUseColorProps as useColorProps,
+	__experimentalGetSpacingClassesAndStyles as getSpacingClassesAndStyles,
+	__experimentalGetShadowClassesAndStyles as getShadowClassesAndStyles,
+} from '@wordpress/block-editor';
 import { PanelBody, TextControl, Placeholder } from '@wordpress/components';
 import { useSelect } from '@wordpress/data';
 import { store as coreStore } from '@wordpress/core-data';
@@ -9,6 +17,32 @@ export default function Edit( { attributes, setAttributes, context } ) {
 	const postId = context.postId;
 	const postType = context.postType;
 	const blockProps = useBlockProps();
+
+	// Style controls apply to the button, not the wrapper around the dropdown.
+	const styleProps = [
+		useColorProps( attributes ),
+		useBorderProps( attributes ),
+		getTypographyClassesAndStyles( attributes ),
+		getShadowClassesAndStyles( attributes ),
+		{
+			style: getSpacingClassesAndStyles( {
+				style: {
+					spacing: { padding: attributes.style?.spacing?.padding },
+				},
+			} ).style,
+		},
+	];
+	const buttonClassName = [
+		'book-cpt-purchase-links__toggle',
+		'wp-element-button',
+		...styleProps.map( ( props ) => props.className ),
+	]
+		.filter( Boolean )
+		.join( ' ' );
+	const buttonStyle = Object.assign(
+		{},
+		...styleProps.map( ( props ) => props.style )
+	);
 
 	const purchaseLinks = useSelect(
 		( select ) => {
@@ -83,7 +117,8 @@ export default function Edit( { attributes, setAttributes, context } ) {
 					<div className="book-cpt-purchase-links is-editor-preview">
 						<button
 							type="button"
-							className="book-cpt-purchase-links__toggle"
+							className={ buttonClassName }
+							style={ buttonStyle }
 							disabled
 						>
 							{ buttonLabel }
