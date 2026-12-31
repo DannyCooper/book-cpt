@@ -25,27 +25,23 @@
 	position: relative;
 	display: inline-block;
 	max-width: 100%;
-	font-size: 0.875rem;
+	font-size: var(--wp--preset--font-size--small, 0.875em);
 	line-height: 1.25rem;
 }
 
+// Browsers give buttons a border by default.
+:where(.book-cpt-purchase-links__toggle) {
+	border: 0 solid;
+}
+
+// Colors, type, padding and radius come from the theme's button styles
+// (wp-element-button) and the block's style controls.
 .book-cpt-purchase-links__toggle {
 	appearance: none;
 	display: inline-flex;
 	align-items: center;
 	gap: 0.5rem;
-	border: 1px solid var(--bpl-primary);
-	border-radius: var(--bpl-radius);
 	cursor: pointer;
-	font: inherit;
-	font-size: 0.875rem;
-	font-weight: 500;
-	line-height: 1.25rem;
-	padding: 0.5rem 0.875rem;
-	background: var(--bpl-primary);
-	color: var(--bpl-background);
-	box-shadow: none;
-	transition: background-color 0.15s ease, border-color 0.15s ease;
 
 	&::after {
 		content: "";
@@ -62,15 +58,8 @@
 	transform: rotate(180deg);
 }
 
-.book-cpt-purchase-links__toggle:hover {
-	background: var(--bpl-primary-hover);
-	border-color: var(--bpl-primary-hover);
-}
-
 .book-cpt-purchase-links__toggle:focus-visible {
-	background: var(--bpl-primary-hover);
-	border-color: var(--bpl-primary-hover);
-	outline: 1px solid var(--bpl-border);
+	outline: 2px solid var(--bpl-foreground);
 	outline-offset: 2px;
 }
 
@@ -122,8 +111,7 @@
 }
 
 .book-cpt-purchase-links__link,
-.book-cpt-purchase-links__link:visited,
-.book-cpt-purchase-links__link--checkout {
+.book-cpt-purchase-links__link:visited {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
@@ -146,9 +134,7 @@
 }
 
 .book-cpt-purchase-links__link:hover,
-.book-cpt-purchase-links__link:focus-visible,
-.book-cpt-purchase-links__link--checkout:hover,
-.book-cpt-purchase-links__link--checkout:focus-visible {
+.book-cpt-purchase-links__link:focus-visible {
 	background: var(--bpl-accent);
 	color: var(--bpl-foreground);
 	outline: none;
@@ -274,64 +260,4 @@
 
 body.book-cpt-sdd-modal-open {
 	overflow: hidden;
-}
-
-.book-cpt-purchase-links-group {
-	display: inline-flex;
-	flex-wrap: wrap;
-	align-items: flex-start;
-	gap: 0.75rem;
-	max-width: 100%;
-}
-
-.book-cpt-purchase-links-group > .book-cpt-purchase-links {
-	display: block;
-}
-
-.book-cpt-purchase-links__toggle--primary {
-	text-decoration: none;
-}
-
-.book-cpt-purchase-links__toggle--primary::after {
-	display: none;
-}
-
-a.book-cpt-purchase-links__toggle--primary,
-a.book-cpt-purchase-links__toggle--primary:visited {
-	color: var(--bpl-background);
-}
-
-.book-cpt-purchase-links__toggle--secondary {
-	background: transparent;
-	color: var(--bpl-primary);
-}
-
-.book-cpt-purchase-links__toggle--secondary:hover,
-.book-cpt-purchase-links__toggle--secondary:focus-visible {
-	background: var(--bpl-accent);
-	border-color: var(--bpl-primary);
-	color: var(--bpl-foreground);
-}
-
-// The main button also carries the checkout row class, whose row styles above
-// would otherwise strip its background, border and padding.
-.book-cpt-purchase-links__toggle--primary.book-cpt-purchase-links__link--checkout {
-	padding: 0.5rem 0.875rem;
-	border: 1px solid var(--bpl-primary);
-	border-radius: var(--bpl-radius);
-	background: var(--bpl-primary);
-	color: var(--bpl-background);
-	font-weight: 500;
-}
-
-.book-cpt-purchase-links__toggle--primary.book-cpt-purchase-links__link--checkout:hover,
-.book-cpt-purchase-links__toggle--primary.book-cpt-purchase-links__link--checkout:focus-visible {
-	border-color: var(--bpl-primary-hover);
-	background: var(--bpl-primary-hover);
-	color: var(--bpl-background);
-}
-
-.book-cpt-purchase-links__toggle--primary.book-cpt-purchase-links__link--checkout:focus-visible {
-	outline: 1px solid var(--bpl-border);
-	outline-offset: 2px;
 }

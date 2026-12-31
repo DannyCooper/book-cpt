@@ -45,6 +45,17 @@ function useSaveCount() {
 	return count;
 }
 
+/**
+ * The editor's own block wrapper already applies the alignment and margin, so
+ * they are left out of the preview to avoid applying them twice.
+ */
+function getPreviewAttributes( { align, style, ...attributes } ) {
+	const { margin, ...spacing } = style?.spacing || {};
+	return style
+		? { ...attributes, style: { ...style, spacing } }
+		: attributes;
+}
+
 export default function Edit( { attributes, setAttributes, context } ) {
 	const { buttonLabel } = attributes;
 	const { postId, postType } = context;
@@ -70,7 +81,7 @@ export default function Edit( { attributes, setAttributes, context } ) {
 			<Disabled>
 				<ServerSideRender
 					block="book-cpt/purchase-links"
-					attributes={ attributes }
+					attributes={ getPreviewAttributes( attributes ) }
 					urlQueryArgs={ { post_id: postId, saves: saveCount } }
 					EmptyResponsePlaceholder={ NoLinks }
 				/>
@@ -89,7 +100,7 @@ export default function Edit( { attributes, setAttributes, context } ) {
 							setAttributes( { buttonLabel: value } )
 						}
 						help={ __(
-							'Text for the main button. Leave empty to choose it from the product type and price.',
+							'Leave empty to choose the text from the product type.',
 							'book-cpt'
 						) }
 					/>
