@@ -14,5 +14,5 @@ if ( ! $post_id || 'book' !== get_post_type( $post_id ) ) {
 	return;
 }
 
-$button_label = $attributes['buttonLabel'] ?? __( 'Buy this book', 'book-cpt' );
+$button_label = $attributes['buttonLabel'] ?? '';
 echo \BookCPT\PurchaseLinks::render( (int) $post_id, $button_label );

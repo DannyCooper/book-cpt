@@ -2,7 +2,7 @@
 	"$schema": "https://schemas.wp.org/trunk/block.json",
 	"apiVersion": 3,
 	"name": "book-cpt/purchase-links",
-	"version": "1.0.0",
+	"version": "1.0.1",
 	"title": "Book Purchase Links",
 	"category": "book-cpt",
 	"icon": "cart",
@@ -12,7 +12,7 @@
 	"attributes": {
 		"buttonLabel": {
 			"type": "string",
-			"default": "Buy this book"
+			"default": ""
 		}
 	},
 	"usesContext": [ "postId", "postType" ],

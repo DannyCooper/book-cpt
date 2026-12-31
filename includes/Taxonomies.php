@@ -150,6 +150,43 @@ class Taxonomies {
                 ),
             )
         );
+
+        /* Register the Product Type taxonomy (book, bundle, box set, ...). */
+        register_taxonomy(
+            'book_type',
+            array( 'book' ),
+            array(
+                'public'             => false,
+                'publicly_queryable' => false,
+                'show_ui'            => true,
+                'show_in_nav_menus'  => false,
+                'show_in_rest'       => true,
+                'show_tagcloud'      => false,
+                'show_admin_column'  => true,
+                'hierarchical'       => true,
+                'rewrite'            => false,
+                'query_var'          => false,
+                'labels'             => array(
+                    'name'          => __( 'Product Types', 'book-cpt' ),
+                    'singular_name' => __( 'Product Type', 'book-cpt' ),
+                    'menu_name'     => __( 'Product Types', 'book-cpt' ),
+                    'all_items'     => __( 'All Product Types', 'book-cpt' ),
+                    'edit_item'     => __( 'Edit Product Type', 'book-cpt' ),
+                    'add_new_item'  => __( 'Add New Product Type', 'book-cpt' ),
+                    'search_items'  => __( 'Search Product Types', 'book-cpt' ),
+                ),
+            )
+        );
+
+        /* Seed the default terms once; editors can add more later. */
+        if ( ! get_option( 'book_cpt_book_type_seeded' ) ) {
+            foreach ( array( 'Book', 'Bundle', 'Box Set', 'Audiobook' ) as $name ) {
+                if ( ! term_exists( $name, 'book_type' ) ) {
+                    wp_insert_term( $name, 'book_type' );
+                }
+            }
+            update_option( 'book_cpt_book_type_seeded', 1 );
+        }
     }
 }
 

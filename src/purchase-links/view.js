@@ -226,7 +226,7 @@
 		}
 
 		const toggle = event.target.closest(
-			'.book-cpt-purchase-links__toggle'
+			'.book-cpt-purchase-links__toggle:not(.book-cpt-purchase-links__toggle--primary)'
 		);
 		if ( ! toggle ) {
 			if (
