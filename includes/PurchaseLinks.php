@@ -172,8 +172,7 @@ class PurchaseLinks {
 			return '';
 		}
 
-		// Split links: the primary CTA is an SDD checkout link or an
-		// #start-reading anchor; everything else goes in "Other Retailers".
+		// The first direct sale link is the main button; the rest go in the dropdown.
 		$primary = null;
 		foreach ( $links as $i => $link ) {
 			if ( self::is_checkout_link( $link ) ) {
@@ -182,43 +181,45 @@ class PurchaseLinks {
 				break;
 			}
 		}
-		if ( null === $primary ) {
-			foreach ( $links as $i => $link ) {
-				if ( self::is_ladder_link( $link ) ) {
-					$primary = $link;
-					unset( $links[ $i ] );
-					break;
-				}
-			}
+
+		if ( null !== $primary && SimpleDigitalDownloads::is_free_download( (int) $primary['download_id'] ) ) {
+			$default_label = __( 'Download Free', 'book-cpt' );
+		} elseif ( has_term( 'bundle', 'book_type', $post_id ) ) {
+			$default_label = __( 'Buy this bundle', 'book-cpt' );
+		} elseif ( has_term( 'box-set', 'book_type', $post_id ) ) {
+			$default_label = __( 'Buy this box set', 'book-cpt' );
+		} elseif ( has_term( 'audiobook', 'book_type', $post_id ) ) {
+			$default_label = __( 'Buy this audiobook', 'book-cpt' );
+		} else {
+			$default_label = __( 'Buy this book', 'book-cpt' );
 		}
-		// Ladder anchors only ever act as the primary CTA.
-		$others = array_values(
-			array_filter(
-				$links,
-				function ( $link ) {
-					return ! self::is_ladder_link( $link );
-				}
-			)
+
+		/**
+		 * Filters which links become the main button and the dropdown.
+		 *
+		 * @param array $buttons {
+		 *     @type array|null $main   Link for the main button, or null to show only the dropdown.
+		 *     @type array[]    $others Links for the dropdown.
+		 *     @type string     $label  Default button label, used when the block has no label of its own.
+		 * }
+		 * @param int   $post_id Book post ID.
+		 */
+		$buttons = apply_filters(
+			'book_cpt_purchase_buttons',
+			[
+				'main'   => $primary,
+				'others' => array_values( $links ),
+				'label'  => $default_label,
+			],
+			$post_id
 		);
 
-		$primary_is_free = null !== $primary && (
-			self::is_ladder_link( $primary )
-			|| ( self::is_checkout_link( $primary ) && SimpleDigitalDownloads::is_free_download( (int) $primary['download_id'] ) )
-		);
+		$primary         = $buttons['main'];
+		$others          = $buttons['others'];
+		$primary_is_free = null !== $primary && self::is_checkout_link( $primary ) && SimpleDigitalDownloads::is_free_download( (int) $primary['download_id'] );
 
 		if ( '' === $button_label ) {
-			if ( $primary_is_free ) {
-				$button_label = __( 'Download Free', 'book-cpt' );
-			} else {
-				$button_label = __( 'Buy this book', 'book-cpt' );
-				if ( has_term( 'bundle', 'book_type', $post_id ) ) {
-					$button_label = __( 'Buy this bundle', 'book-cpt' );
-				} elseif ( has_term( 'box-set', 'book_type', $post_id ) ) {
-					$button_label = __( 'Buy this box set', 'book-cpt' );
-				} elseif ( has_term( 'audiobook', 'book_type', $post_id ) ) {
-					$button_label = __( 'Buy this audiobook', 'book-cpt' );
-				}
-			}
+			$button_label = $buttons['label'];
 		}
 
 		$button_label = sanitize_text_field( $button_label );
@@ -619,16 +620,6 @@ class PurchaseLinks {
 		return SimpleDigitalDownloads::RETAILER_SLUG === ( $link['retailer'] ?? '' )
 			&& ! empty( $link['download_id'] )
 			&& SimpleDigitalDownloads::download_exists( (int) $link['download_id'] );
-	}
-
-	/**
-	 * Whether a link is the same-page upsell ladder anchor.
-	 *
-	 * @param array<string, string> $link Link data.
-	 * @return bool
-	 */
-	private static function is_ladder_link( $link ) {
-		return 0 === strpos( (string) ( $link['url'] ?? '' ), '#start-reading' );
 	}
 
 	/**

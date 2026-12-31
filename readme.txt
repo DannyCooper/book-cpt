@@ -66,6 +66,7 @@ Search for **book** or **buy** in the block inserter, or open the **Books** bloc
 * Show a direct sale link as its own button, with the remaining stores under an "Other Retailers" dropdown
 * Add Product Types (Book, Bundle, Box Set, Audiobook), which set the default button label
 * Show "Download Free" when the main button is a free download
+* Add the book_cpt_purchase_buttons filter for changing the main button and dropdown links
 
 = 1.2.9 =
 
