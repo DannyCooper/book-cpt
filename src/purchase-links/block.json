@@ -56,13 +56,10 @@
 	},
 	"selectors": {
 		"root": ".wp-block-book-cpt-purchase-links",
-		"color": ".wp-block-book-cpt-purchase-links .book-cpt-purchase-links__toggle:not(.book-cpt-purchase-links__toggle--secondary)",
+		"color": ".wp-block-book-cpt-purchase-links .book-cpt-purchase-links__toggle",
 		"typography": ".wp-block-book-cpt-purchase-links .book-cpt-purchase-links__toggle",
-		"border": {
-			"root": ".wp-block-book-cpt-purchase-links .book-cpt-purchase-links__toggle:not(.book-cpt-purchase-links__toggle--secondary)",
-			"radius": ".wp-block-book-cpt-purchase-links .book-cpt-purchase-links__toggle"
-		},
-		"shadow": ".wp-block-book-cpt-purchase-links .book-cpt-purchase-links__toggle:not(.book-cpt-purchase-links__toggle--secondary)",
+		"border": ".wp-block-book-cpt-purchase-links .book-cpt-purchase-links__toggle",
+		"shadow": ".wp-block-book-cpt-purchase-links .book-cpt-purchase-links__toggle",
 		"spacing": {
 			"root": ".wp-block-book-cpt-purchase-links",
 			"padding": ".wp-block-book-cpt-purchase-links .book-cpt-purchase-links__toggle"

@@ -100,7 +100,7 @@ export default function Edit( { attributes, setAttributes, context } ) {
 							setAttributes( { buttonLabel: value } )
 						}
 						help={ __(
-							'Text for the main button. Leave empty to choose it from the product type and price.',
+							'Leave empty to choose the text from the product type.',
 							'book-cpt'
 						) }
 					/>

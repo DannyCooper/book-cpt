@@ -27,7 +27,8 @@
 		const errorEl = block.querySelector(
 			'.book-cpt-purchase-links__sdd-error'
 		);
-		if ( ! errorEl ) {
+		// A paid link can share the block with a closed email form.
+		if ( ! errorEl || errorEl.closest( '[hidden].book-cpt-purchase-links__sdd-overlay' ) ) {
 			window.alert( message );
 			return;
 		}
@@ -226,7 +227,7 @@
 		}
 
 		const toggle = event.target.closest(
-			'.book-cpt-purchase-links__toggle:not(.book-cpt-purchase-links__toggle--primary)'
+			'.book-cpt-purchase-links__toggle'
 		);
 		if ( ! toggle ) {
 			if (
