@@ -3,7 +3,7 @@ Contributors: dannycooper
 Tags: books, author, genre, series, purchase links, block
 Requires at least: 6.0
 Tested up to: 7.1
-Stable tag: 1.2.9
+Stable tag: 1.2.10
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -25,7 +25,9 @@ Each book supports an excerpt, a series order field, and repeatable purchase lin
 
 **Book Purchase Links block**
 
-Insert the **Book Purchase Links** block on a book page or template to show a single call-to-action button. Clicking it opens a dropdown of retailer links — so multiple stores never clutter the page with separate buttons.
+Insert the **Book Purchase Links** block on a book page or template to show a call-to-action button with a dropdown of retailer links. If the book has a Buy Direct link, that link becomes the main button and the other stores move into an **Other Retailers** dropdown beside it.
+
+Leave the button label empty to have it follow the book's Product Type (for example "Buy this bundle").
 
 Find the block by searching **book** or **buy**, or browse the **Books** block category in the inserter.
 
@@ -33,7 +35,7 @@ Customize the button text via **Button label** in the block settings sidebar whe
 
 Preset retailers: Amazon, Apple Books, Barnes & Noble, Kobo, Google Play, Simple Digital Download (when that plugin is active), and Other (custom label).
 
-When Simple Digital Downloads is installed, choose **Simple Digital Download** as a retailer and pick a download. The purchase dropdown shows it as **Buy Direct** and sends buyers straight to Stripe checkout (or collects email for free downloads).
+When Simple Digital Downloads is installed, choose **Simple Digital Download** as a retailer and pick a download. It becomes the main purchase button and sends buyers straight to Stripe checkout (or collects email for free downloads).
 
 == Installation ==
 
@@ -58,6 +60,12 @@ Yes. Select the Book Purchase Links block and change **Button label** under **Bu
 Search for **book** or **buy** in the block inserter, or open the **Books** block category.
 
 == Changelog ==
+
+= 1.2.10 =
+
+* Show a direct sale link as its own button, with the remaining stores under an "Other Retailers" dropdown
+* Add Product Types (Book, Bundle, Box Set, Audiobook), which set the default button label
+* Show "Download Free" when the main button is a free download
 
 = 1.2.9 =
 

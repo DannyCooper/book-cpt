@@ -172,12 +172,6 @@ class PurchaseLinks {
 			return '';
 		}
 
-		if ( '' === $button_label ) {
-			$button_label = __( 'Buy this book', 'book-cpt' );
-		}
-
-		$button_label = sanitize_text_field( $button_label );
-		$menu_label   = __( 'Choose your retailer', 'book-cpt' );
 		$has_free_sdd = false;
 
 		foreach ( $links as $link ) {
@@ -191,29 +185,136 @@ class PurchaseLinks {
 			}
 		}
 
+		// Split links: the primary CTA is an SDD checkout link or an
+		// #start-reading anchor; everything else goes in "Other Retailers".
+		$primary = null;
+		foreach ( $links as $i => $link ) {
+			if ( self::is_checkout_link( $link ) ) {
+				$primary = $link;
+				unset( $links[ $i ] );
+				break;
+			}
+		}
+		if ( null === $primary ) {
+			foreach ( $links as $i => $link ) {
+				if ( self::is_ladder_link( $link ) ) {
+					$primary = $link;
+					unset( $links[ $i ] );
+					break;
+				}
+			}
+		}
+		// Ladder anchors only ever act as the primary CTA.
+		$others = array_values(
+			array_filter(
+				$links,
+				function ( $link ) {
+					return ! self::is_ladder_link( $link );
+				}
+			)
+		);
+
+		$primary_is_free = null !== $primary && (
+			self::is_ladder_link( $primary )
+			|| ( self::is_checkout_link( $primary ) && SimpleDigitalDownloads::is_free_download( (int) $primary['download_id'] ) )
+		);
+
+		if ( '' === $button_label ) {
+			if ( $primary_is_free ) {
+				$button_label = __( 'Download Free', 'book-cpt' );
+			} else {
+				$button_label = __( 'Buy this book', 'book-cpt' );
+				if ( has_term( 'bundle', 'book_type', $post_id ) ) {
+					$button_label = __( 'Buy this bundle', 'book-cpt' );
+				} elseif ( has_term( 'box-set', 'book_type', $post_id ) ) {
+					$button_label = __( 'Buy this box set', 'book-cpt' );
+				} elseif ( has_term( 'audiobook', 'book_type', $post_id ) ) {
+					$button_label = __( 'Buy this audiobook', 'book-cpt' );
+				}
+			}
+		}
+
+		$button_label = sanitize_text_field( $button_label );
+		$menu_label   = __( 'Choose your retailer', 'book-cpt' );
+
+		// With no primary CTA the dropdown keeps the main button label.
+		$dropdown_label = null === $primary ? $button_label : __( 'Other Retailers', 'book-cpt' );
+
 		$wrapper_attrs = [
 			'class' => 'book-cpt-purchase-links',
 		];
 
-		if ( self::has_checkout_links( $links ) ) {
+		if ( self::has_checkout_links( array_merge( null === $primary ? [] : [ $primary ], $others ) ) ) {
 			$wrapper_attrs['data-sdd-checkout-url'] = esc_url( SimpleDigitalDownloads::get_checkout_url() );
 		}
 
 		ob_start();
 		?>
+		<div class="book-cpt-purchase-links-group">
+		<?php if ( null !== $primary ) : ?>
 		<div <?php echo self::render_attributes( $wrapper_attrs ); ?>>
+			<?php if ( self::is_checkout_link( $primary ) ) :
+				$download_id = absint( $primary['download_id'] );
+			?>
 			<button
 				type="button"
-				class="book-cpt-purchase-links__toggle"
+				class="book-cpt-purchase-links__toggle book-cpt-purchase-links__toggle--free book-cpt-purchase-links__toggle--primary book-cpt-purchase-links__link--checkout"
+				data-download-id="<?php echo esc_attr( (string) $download_id ); ?>"
+				data-free="<?php echo $primary_is_free ? '1' : '0'; ?>"
+			>
+				<?php echo esc_html( $button_label ); ?>
+			</button>
+			<?php elseif ( null !== $primary ) : ?>
+			<a class="book-cpt-purchase-links__toggle book-cpt-purchase-links__toggle--free book-cpt-purchase-links__toggle--primary" href="<?php echo esc_url( $primary['url'] ); ?>">
+				<?php echo esc_html( $button_label ); ?>
+			</a>
+			<?php endif; ?>
+<?php if ( $has_free_sdd ) : ?>
+				<div class="book-cpt-purchase-links__sdd-overlay" hidden aria-hidden="true">
+					<button type="button" class="book-cpt-purchase-links__sdd-backdrop" tabindex="-1" aria-label="<?php esc_attr_e( 'Close', 'book-cpt' ); ?>"></button>
+					<div class="book-cpt-purchase-links__sdd-dialog" role="dialog" aria-modal="true" aria-labelledby="book-cpt-sdd-email-title">
+						<button type="button" class="book-cpt-purchase-links__sdd-close" aria-label="<?php esc_attr_e( 'Close', 'book-cpt' ); ?>">
+							<span aria-hidden="true">&times;</span>
+						</button>
+						<h2 class="book-cpt-purchase-links__sdd-title" id="book-cpt-sdd-email-title">
+							<?php esc_html_e( 'Where should we send your free download?', 'book-cpt' ); ?>
+						</h2>
+						<p class="book-cpt-purchase-links__sdd-description">
+							<?php esc_html_e( 'Enter your email and we\'ll send you a secure download link.', 'book-cpt' ); ?>
+						</p>
+						<label class="screen-reader-text" for="book-cpt-sdd-email-input">
+							<?php esc_html_e( 'Email address', 'book-cpt' ); ?>
+						</label>
+						<input
+							type="email"
+							id="book-cpt-sdd-email-input"
+							class="book-cpt-purchase-links__sdd-email"
+							autocomplete="email"
+							placeholder="<?php esc_attr_e( 'you@example.com', 'book-cpt' ); ?>"
+						/>
+						<button type="button" class="book-cpt-purchase-links__sdd-submit">
+							<?php esc_html_e( 'Send download link', 'book-cpt' ); ?>
+						</button>
+						<p class="book-cpt-purchase-links__sdd-error" hidden></p>
+					</div>
+				</div>
+			<?php endif; ?>
+		</div>
+		<?php endif; ?>
+		<?php if ( ! empty( $others ) ) : ?>
+		<div class="book-cpt-purchase-links">
+			<button
+				type="button"
+				class="book-cpt-purchase-links__toggle<?php echo null !== $primary ? ' book-cpt-purchase-links__toggle--secondary' : ''; ?>"
 				aria-expanded="false"
 				aria-haspopup="true"
 			>
-				<?php echo esc_html( $button_label ); ?>
+				<?php echo esc_html( $dropdown_label ); ?>
 			</button>
 			<div class="book-cpt-purchase-links__menu" hidden>
 				<p class="book-cpt-purchase-links__menu-label"><?php echo esc_html( $menu_label ); ?></p>
 				<ul class="book-cpt-purchase-links__list" role="menu">
-					<?php foreach ( $links as $link ) : ?>
+					<?php foreach ( $others as $link ) : ?>
 						<li role="none">
 							<?php if ( self::is_checkout_link( $link ) ) : ?>
 								<?php
@@ -246,36 +347,8 @@ class PurchaseLinks {
 					<?php endforeach; ?>
 				</ul>
 			</div>
-			<?php if ( $has_free_sdd ) : ?>
-				<div class="book-cpt-purchase-links__sdd-overlay" hidden aria-hidden="true">
-					<button type="button" class="book-cpt-purchase-links__sdd-backdrop" tabindex="-1" aria-label="<?php esc_attr_e( 'Close', 'book-cpt' ); ?>"></button>
-					<div class="book-cpt-purchase-links__sdd-dialog" role="dialog" aria-modal="true" aria-labelledby="book-cpt-sdd-email-title">
-						<button type="button" class="book-cpt-purchase-links__sdd-close" aria-label="<?php esc_attr_e( 'Close', 'book-cpt' ); ?>">
-							<span aria-hidden="true">&times;</span>
-						</button>
-						<h2 class="book-cpt-purchase-links__sdd-title" id="book-cpt-sdd-email-title">
-							<?php esc_html_e( 'Where should we send your free download?', 'book-cpt' ); ?>
-						</h2>
-						<p class="book-cpt-purchase-links__sdd-description">
-							<?php esc_html_e( 'Enter your email and we\'ll send you a secure download link.', 'book-cpt' ); ?>
-						</p>
-						<label class="screen-reader-text" for="book-cpt-sdd-email-input">
-							<?php esc_html_e( 'Email address', 'book-cpt' ); ?>
-						</label>
-						<input
-							type="email"
-							id="book-cpt-sdd-email-input"
-							class="book-cpt-purchase-links__sdd-email"
-							autocomplete="email"
-							placeholder="<?php esc_attr_e( 'you@example.com', 'book-cpt' ); ?>"
-						/>
-						<button type="button" class="book-cpt-purchase-links__sdd-submit">
-							<?php esc_html_e( 'Send download link', 'book-cpt' ); ?>
-						</button>
-						<p class="book-cpt-purchase-links__sdd-error" hidden></p>
-					</div>
-				</div>
-			<?php endif; ?>
+		</div>
+		<?php endif; ?>
 		</div>
 		<?php
 		return (string) ob_get_clean();
@@ -523,6 +596,16 @@ class PurchaseLinks {
 		return SimpleDigitalDownloads::RETAILER_SLUG === ( $link['retailer'] ?? '' )
 			&& ! empty( $link['download_id'] )
 			&& SimpleDigitalDownloads::download_exists( (int) $link['download_id'] );
+	}
+
+	/**
+	 * Whether a link is the same-page upsell ladder anchor.
+	 *
+	 * @param array<string, string> $link Link data.
+	 * @return bool
+	 */
+	private static function is_ladder_link( $link ) {
+		return 0 === strpos( (string) ( $link['url'] ?? '' ), '#start-reading' );
 	}
 
 	/**

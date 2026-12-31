@@ -12,7 +12,7 @@
 	"attributes": {
 		"buttonLabel": {
 			"type": "string",
-			"default": "Buy this book"
+			"default": ""
 		}
 	},
 	"usesContext": [ "postId", "postType" ],

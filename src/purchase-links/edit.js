@@ -86,7 +86,8 @@ export default function Edit( { attributes, setAttributes, context } ) {
 							className="book-cpt-purchase-links__toggle"
 							disabled
 						>
-							{ buttonLabel }
+							{ buttonLabel ||
+								__( 'Buy this book', 'book-cpt' ) }
 						</button>
 						<div className="book-cpt-purchase-links__menu">
 							<p className="book-cpt-purchase-links__menu-label">

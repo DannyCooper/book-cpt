@@ -299,3 +299,40 @@
 body.book-cpt-sdd-modal-open {
 	overflow: hidden;
 }
+
+.book-cpt-purchase-links-group {
+	display: inline-flex;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	gap: 0.75rem;
+	max-width: 100%;
+}
+
+.book-cpt-purchase-links-group > .book-cpt-purchase-links {
+	display: block;
+}
+
+.book-cpt-purchase-links__toggle--primary {
+	text-decoration: none;
+}
+
+.book-cpt-purchase-links__toggle--primary::after {
+	display: none;
+}
+
+a.book-cpt-purchase-links__toggle--primary,
+a.book-cpt-purchase-links__toggle--primary:visited {
+	color: var(--bpl-background);
+}
+
+.book-cpt-purchase-links__toggle--secondary {
+	background: transparent;
+	color: var(--bpl-primary);
+}
+
+.book-cpt-purchase-links__toggle--secondary:hover,
+.book-cpt-purchase-links__toggle--secondary:focus-visible {
+	background: var(--bpl-accent);
+	border-color: var(--bpl-primary);
+	color: var(--bpl-foreground);
+}
