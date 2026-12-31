@@ -94,8 +94,7 @@
 	z-index: 1000;
 }
 
-.book-cpt-purchase-links.is-open .book-cpt-purchase-links__menu,
-.book-cpt-purchase-links.is-editor-preview .book-cpt-purchase-links__menu {
+.book-cpt-purchase-links.is-open .book-cpt-purchase-links__menu {
 	display: block;
 }
 
@@ -170,18 +169,6 @@
 .book-cpt-purchase-links__link:hover .book-cpt-purchase-links__link-arrow,
 .book-cpt-purchase-links__link:focus-visible .book-cpt-purchase-links__link-arrow {
 	color: var(--bpl-foreground);
-}
-
-.book-cpt-purchase-links.is-editor-preview .book-cpt-purchase-links__toggle {
-	cursor: default;
-}
-
-.book-cpt-purchase-links.is-editor-preview .book-cpt-purchase-links__toggle::after {
-	transform: rotate(180deg);
-}
-
-.book-cpt-purchase-links.is-editor-preview .book-cpt-purchase-links__link {
-	pointer-events: none;
 }
 
 .book-cpt-purchase-links__sdd-overlay {
