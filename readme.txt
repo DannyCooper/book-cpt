@@ -25,7 +25,7 @@ Each book supports an excerpt, a series order field, and repeatable purchase lin
 
 **Book Purchase Links block**
 
-Insert the **Book Purchase Links** block on a book page or template to show a call-to-action button with a dropdown of retailer links. If the book has a Buy Direct link, that link becomes the main button and the other stores move into an **Other Retailers** dropdown beside it.
+Insert the **Book Purchase Links** block on a book page or template to show a call-to-action button with a dropdown of retailer links. Buy Direct links are listed first. Style the button with the block's color, typography, spacing, border and shadow controls.
 
 Leave the button label empty to have it follow the book's Product Type (for example "Buy this bundle").
 
