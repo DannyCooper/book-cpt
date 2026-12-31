@@ -2,7 +2,7 @@
 	"$schema": "https://schemas.wp.org/trunk/block.json",
 	"apiVersion": 3,
 	"name": "book-cpt/purchase-links",
-	"version": "1.0.0",
+	"version": "1.0.2",
 	"title": "Book Purchase Links",
 	"category": "book-cpt",
 	"icon": "cart",
@@ -12,7 +12,7 @@
 	"attributes": {
 		"buttonLabel": {
 			"type": "string",
-			"default": "Buy this book"
+			"default": ""
 		}
 	},
 	"usesContext": [ "postId", "postType" ],
@@ -56,10 +56,13 @@
 	},
 	"selectors": {
 		"root": ".wp-block-book-cpt-purchase-links",
-		"color": ".wp-block-book-cpt-purchase-links .book-cpt-purchase-links__toggle",
+		"color": ".wp-block-book-cpt-purchase-links .book-cpt-purchase-links__toggle:not(.book-cpt-purchase-links__toggle--secondary)",
 		"typography": ".wp-block-book-cpt-purchase-links .book-cpt-purchase-links__toggle",
-		"border": ".wp-block-book-cpt-purchase-links .book-cpt-purchase-links__toggle",
-		"shadow": ".wp-block-book-cpt-purchase-links .book-cpt-purchase-links__toggle",
+		"border": {
+			"root": ".wp-block-book-cpt-purchase-links .book-cpt-purchase-links__toggle:not(.book-cpt-purchase-links__toggle--secondary)",
+			"radius": ".wp-block-book-cpt-purchase-links .book-cpt-purchase-links__toggle"
+		},
+		"shadow": ".wp-block-book-cpt-purchase-links .book-cpt-purchase-links__toggle:not(.book-cpt-purchase-links__toggle--secondary)",
 		"spacing": {
 			"root": ".wp-block-book-cpt-purchase-links",
 			"padding": ".wp-block-book-cpt-purchase-links .book-cpt-purchase-links__toggle"

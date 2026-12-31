@@ -14,6 +14,7 @@ class Block {
 		add_action( 'init', [ $this, 'register_blocks' ] );
 		add_filter( 'block_categories_all', [ $this, 'register_block_category' ] );
 		add_filter( 'wp_theme_json_data_blocks', [ $this, 'inherit_button_styles' ] );
+		add_action( 'enqueue_block_assets', [ $this, 'add_site_colors' ] );
 	}
 
 	/**
@@ -79,6 +80,30 @@ class Block {
 					],
 				],
 			]
+		);
+	}
+
+	/**
+	 * Passes the theme's background and text colors to the purchase links block.
+	 *
+	 * Without both colors the block keeps the light defaults in its stylesheet.
+	 */
+	public function add_site_colors() {
+		$colors     = wp_get_global_styles( [ 'color' ] );
+		$background = $colors['background'] ?? '';
+		$text       = $colors['text'] ?? '';
+
+		if ( ! is_string( $background ) || ! is_string( $text ) || '' === $background || '' === $text ) {
+			return;
+		}
+
+		wp_add_inline_style(
+			'book-cpt-purchase-links-style',
+			sprintf(
+				'.book-cpt-purchase-links{--bpl-site-background:%s;--bpl-site-foreground:%s}',
+				$background,
+				$text
+			)
 		);
 	}
 
