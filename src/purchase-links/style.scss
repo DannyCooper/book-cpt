@@ -336,3 +336,26 @@ a.book-cpt-purchase-links__toggle--primary:visited {
 	border-color: var(--bpl-primary);
 	color: var(--bpl-foreground);
 }
+
+// The main button also carries the checkout row class, whose row styles above
+// would otherwise strip its background, border and padding.
+.book-cpt-purchase-links__toggle--primary.book-cpt-purchase-links__link--checkout {
+	padding: 0.5rem 0.875rem;
+	border: 1px solid var(--bpl-primary);
+	border-radius: var(--bpl-radius);
+	background: var(--bpl-primary);
+	color: var(--bpl-background);
+	font-weight: 500;
+}
+
+.book-cpt-purchase-links__toggle--primary.book-cpt-purchase-links__link--checkout:hover,
+.book-cpt-purchase-links__toggle--primary.book-cpt-purchase-links__link--checkout:focus-visible {
+	border-color: var(--bpl-primary-hover);
+	background: var(--bpl-primary-hover);
+	color: var(--bpl-background);
+}
+
+.book-cpt-purchase-links__toggle--primary.book-cpt-purchase-links__link--checkout:focus-visible {
+	outline: 1px solid var(--bpl-border);
+	outline-offset: 2px;
+}
