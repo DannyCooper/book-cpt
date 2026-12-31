@@ -3,7 +3,7 @@ Contributors: dannycooper
 Tags: books, author, genre, series, purchase links, block
 Requires at least: 6.0
 Tested up to: 7.1
-Stable tag: 1.2.10
+Stable tag: 1.2.11
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -61,11 +61,12 @@ Search for **book** or **buy** in the block inserter, or open the **Books** bloc
 
 == Changelog ==
 
-= 1.2.10 =
+= 1.2.11 =
 
 * Show a direct sale link as its own button, with the remaining stores under an "Other Retailers" dropdown
 * Add Product Types (Book, Bundle, Box Set, Audiobook), which set the default button label
 * Show "Download Free" when the main button is a free download
+* Take the purchase links colors from the theme instead of the visitor's light or dark mode setting, which could make buttons unreadable
 * Show the real buttons in the editor instead of an approximate preview
 * Add the book_cpt_purchase_buttons filter for changing the main button and dropdown links
 
