@@ -172,19 +172,6 @@ class PurchaseLinks {
 			return '';
 		}
 
-		$has_free_sdd = false;
-
-		foreach ( $links as $link ) {
-			if (
-				SimpleDigitalDownloads::RETAILER_SLUG === ( $link['retailer'] ?? '' )
-				&& ! empty( $link['download_id'] )
-				&& SimpleDigitalDownloads::is_free_download( (int) $link['download_id'] )
-			) {
-				$has_free_sdd = true;
-				break;
-			}
-		}
-
 		// Split links: the primary CTA is an SDD checkout link or an
 		// #start-reading anchor; everything else goes in "Other Retailers".
 		$primary = null;
@@ -240,19 +227,11 @@ class PurchaseLinks {
 		// With no primary CTA the dropdown keeps the main button label.
 		$dropdown_label = null === $primary ? $button_label : __( 'Other Retailers', 'book-cpt' );
 
-		$wrapper_attrs = [
-			'class' => 'book-cpt-purchase-links',
-		];
-
-		if ( self::has_checkout_links( array_merge( null === $primary ? [] : [ $primary ], $others ) ) ) {
-			$wrapper_attrs['data-sdd-checkout-url'] = esc_url( SimpleDigitalDownloads::get_checkout_url() );
-		}
-
 		ob_start();
 		?>
 		<div class="book-cpt-purchase-links-group">
 		<?php if ( null !== $primary ) : ?>
-		<div <?php echo self::render_attributes( $wrapper_attrs ); ?>>
+		<div <?php echo self::render_attributes( self::get_wrapper_attributes( [ $primary ] ) ); ?>>
 			<?php if ( self::is_checkout_link( $primary ) ) :
 				$download_id = absint( $primary['download_id'] );
 			?>
@@ -269,40 +248,11 @@ class PurchaseLinks {
 				<?php echo esc_html( $button_label ); ?>
 			</a>
 			<?php endif; ?>
-<?php if ( $has_free_sdd ) : ?>
-				<div class="book-cpt-purchase-links__sdd-overlay" hidden aria-hidden="true">
-					<button type="button" class="book-cpt-purchase-links__sdd-backdrop" tabindex="-1" aria-label="<?php esc_attr_e( 'Close', 'book-cpt' ); ?>"></button>
-					<div class="book-cpt-purchase-links__sdd-dialog" role="dialog" aria-modal="true" aria-labelledby="book-cpt-sdd-email-title">
-						<button type="button" class="book-cpt-purchase-links__sdd-close" aria-label="<?php esc_attr_e( 'Close', 'book-cpt' ); ?>">
-							<span aria-hidden="true">&times;</span>
-						</button>
-						<h2 class="book-cpt-purchase-links__sdd-title" id="book-cpt-sdd-email-title">
-							<?php esc_html_e( 'Where should we send your free download?', 'book-cpt' ); ?>
-						</h2>
-						<p class="book-cpt-purchase-links__sdd-description">
-							<?php esc_html_e( 'Enter your email and we\'ll send you a secure download link.', 'book-cpt' ); ?>
-						</p>
-						<label class="screen-reader-text" for="book-cpt-sdd-email-input">
-							<?php esc_html_e( 'Email address', 'book-cpt' ); ?>
-						</label>
-						<input
-							type="email"
-							id="book-cpt-sdd-email-input"
-							class="book-cpt-purchase-links__sdd-email"
-							autocomplete="email"
-							placeholder="<?php esc_attr_e( 'you@example.com', 'book-cpt' ); ?>"
-						/>
-						<button type="button" class="book-cpt-purchase-links__sdd-submit">
-							<?php esc_html_e( 'Send download link', 'book-cpt' ); ?>
-						</button>
-						<p class="book-cpt-purchase-links__sdd-error" hidden></p>
-					</div>
-				</div>
-			<?php endif; ?>
+			<?php self::render_email_dialog( [ $primary ], 'book-cpt-sdd-email' ); ?>
 		</div>
 		<?php endif; ?>
 		<?php if ( ! empty( $others ) ) : ?>
-		<div class="book-cpt-purchase-links">
+		<div <?php echo self::render_attributes( self::get_wrapper_attributes( $others ) ); ?>>
 			<button
 				type="button"
 				class="book-cpt-purchase-links__toggle<?php echo null !== $primary ? ' book-cpt-purchase-links__toggle--secondary' : ''; ?>"
@@ -347,11 +297,84 @@ class PurchaseLinks {
 					<?php endforeach; ?>
 				</ul>
 			</div>
+			<?php self::render_email_dialog( $others, 'book-cpt-sdd-email-others' ); ?>
 		</div>
 		<?php endif; ?>
 		</div>
 		<?php
 		return (string) ob_get_clean();
+	}
+
+	/**
+	 * Returns the attributes for one button's wrapper.
+	 *
+	 * The view script reads the checkout URL and email dialog from the wrapper
+	 * around the clicked link, so each wrapper needs its own.
+	 *
+	 * @param array<int, array<string, string>> $links Links inside the wrapper.
+	 * @return array<string, string>
+	 */
+	private static function get_wrapper_attributes( $links ) {
+		$attributes = [
+			'class' => 'book-cpt-purchase-links',
+		];
+
+		if ( self::has_checkout_links( $links ) ) {
+			$attributes['data-sdd-checkout-url'] = esc_url( SimpleDigitalDownloads::get_checkout_url() );
+		}
+
+		return $attributes;
+	}
+
+	/**
+	 * Outputs the email dialog when any of the links is a free download.
+	 *
+	 * @param array<int, array<string, string>> $links     Links inside the wrapper.
+	 * @param string                            $id_prefix Prefix for element IDs.
+	 */
+	private static function render_email_dialog( $links, $id_prefix ) {
+		$has_free_download = false;
+
+		foreach ( $links as $link ) {
+			if ( self::is_checkout_link( $link ) && SimpleDigitalDownloads::is_free_download( (int) $link['download_id'] ) ) {
+				$has_free_download = true;
+				break;
+			}
+		}
+
+		if ( ! $has_free_download ) {
+			return;
+		}
+		?>
+		<div class="book-cpt-purchase-links__sdd-overlay" hidden aria-hidden="true">
+			<button type="button" class="book-cpt-purchase-links__sdd-backdrop" tabindex="-1" aria-label="<?php esc_attr_e( 'Close', 'book-cpt' ); ?>"></button>
+			<div class="book-cpt-purchase-links__sdd-dialog" role="dialog" aria-modal="true" aria-labelledby="<?php echo esc_attr( $id_prefix ); ?>-title">
+				<button type="button" class="book-cpt-purchase-links__sdd-close" aria-label="<?php esc_attr_e( 'Close', 'book-cpt' ); ?>">
+					<span aria-hidden="true">&times;</span>
+				</button>
+				<h2 class="book-cpt-purchase-links__sdd-title" id="<?php echo esc_attr( $id_prefix ); ?>-title">
+					<?php esc_html_e( 'Where should we send your free download?', 'book-cpt' ); ?>
+				</h2>
+				<p class="book-cpt-purchase-links__sdd-description">
+					<?php esc_html_e( 'Enter your email and we\'ll send you a secure download link.', 'book-cpt' ); ?>
+				</p>
+				<label class="screen-reader-text" for="<?php echo esc_attr( $id_prefix ); ?>-input">
+					<?php esc_html_e( 'Email address', 'book-cpt' ); ?>
+				</label>
+				<input
+					type="email"
+					id="<?php echo esc_attr( $id_prefix ); ?>-input"
+					class="book-cpt-purchase-links__sdd-email"
+					autocomplete="email"
+					placeholder="<?php esc_attr_e( 'you@example.com', 'book-cpt' ); ?>"
+				/>
+				<button type="button" class="book-cpt-purchase-links__sdd-submit">
+					<?php esc_html_e( 'Send download link', 'book-cpt' ); ?>
+				</button>
+				<p class="book-cpt-purchase-links__sdd-error" hidden></p>
+			</div>
+		</div>
+		<?php
 	}
 
 	/**
